@@ -127,22 +127,6 @@ export default function App(): React.JSX.Element {
     setStatus(error ? error.message : "Signed in.");
   };
 
-  const signUp = async () => {
-    setLoading(true);
-    setStatus("Creating account...");
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: "https://game-alexandria.vercel.app/"
-      }
-    });
-    setLoading(false);
-    setStatus(
-      error ? error.message : "Check your inbox for confirmation email."
-    );
-  };
-
   const signOut = async () => {
     await supabase.auth.signOut();
     setStatus("Signed out.");
@@ -296,7 +280,6 @@ export default function App(): React.JSX.Element {
           onEmail={setEmail}
           onPassword={setPassword}
           onSignIn={signIn}
-          onSignUp={signUp}
         />
       ) : (
         <>
