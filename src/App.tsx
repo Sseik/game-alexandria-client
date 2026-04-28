@@ -130,7 +130,13 @@ export default function App(): React.JSX.Element {
   const signUp = async () => {
     setLoading(true);
     setStatus("Creating account...");
-    const { error } = await supabase.auth.signUp({ email, password });
+    const { error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        emailRedirectTo: "https://game-alexandria.vercel.app/"
+      }
+    });
     setLoading(false);
     setStatus(
       error ? error.message : "Check your inbox for confirmation email."
