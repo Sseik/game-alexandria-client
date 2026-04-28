@@ -5,6 +5,7 @@ type AuthPanelProps = {
   onEmail: (value: string) => void;
   onPassword: (value: string) => void;
   onSignIn: () => Promise<void>;
+  onResetPassword: () => Promise<void>;
 };
 
 export default function AuthPanel(props: AuthPanelProps): React.JSX.Element {
@@ -36,6 +37,12 @@ export default function AuthPanel(props: AuthPanelProps): React.JSX.Element {
       <div className="row">
         <button disabled={props.loading} onClick={() => void props.onSignIn()}>
           {props.loading ? "Please wait..." : "Sign In"}
+        </button>
+        <button
+          className="secondary"
+          onClick={() => void props.onResetPassword()}
+        >
+          Forgot Password?
         </button>
       </div>
     </section>

@@ -63,8 +63,15 @@ export default function App(): React.JSX.Element {
     };
     void run();
 
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data } = supabase.auth.onAuthStateChange(async (event, session) => {
       setSessionEmail(session?.user.email || null);
+
+      if (event === "PASSWORD_RECOVERY") {
+        const newPassword = prompt("Enter your new password:");
+        if (newPassword) {
+          await updatePassword(newPassword);
+        }
+      }
     });
 
     return () => {
@@ -130,6 +137,27 @@ export default function App(): React.JSX.Element {
   const signOut = async () => {
     await supabase.auth.signOut();
     setStatus("Signed out.");
+  };
+
+  const resetPassword = async () => {
+    if (!email) {
+      setStatus("Please enter your email first.");
+      return;
+    }
+    setLoading(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin // Поверне користувача на цей же сайт
+    });
+    setLoading(false);
+    setStatus(error ? error.message : "Password reset email sent!");
+  };
+
+  const updatePassword = async (newPassword: string) => {
+    setLoading(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setLoading(false);
+    if (error) setStatus(error.message);
+    else setStatus("Password updated successfully! You can now log in.");
   };
 
   const launchRemote = async (item: LibraryRow) => {
@@ -280,6 +308,7 @@ export default function App(): React.JSX.Element {
           onEmail={setEmail}
           onPassword={setPassword}
           onSignIn={signIn}
+          onResetPassword={resetPassword}
         />
       ) : (
         <>
